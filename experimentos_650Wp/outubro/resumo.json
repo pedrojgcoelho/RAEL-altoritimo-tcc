@@ -1,0 +1,77 @@
+{
+  "year": 2025,
+  "month": 10,
+  "latitude": -21.76,
+  "longitude": -43.35,
+  "timezone": "UTC-03:00",
+  "start_local": "2025-10-01T00:00:00-03:00",
+  "end_exclusive_local": "2025-11-01T00:00:00-03:00",
+  "minutes": 44640,
+  "solar_2026_available": false,
+  "source_header": {
+    "title": "NASA/POWER Source Native Resolution Hourly Data",
+    "api": {
+      "version": "v2.10.4",
+      "name": "POWER Hourly API"
+    },
+    "sources": [
+      "MERRA2",
+      "SYN1DEG",
+      "POWER"
+    ],
+    "fill_value": -999.0,
+    "time_standard": "UTC",
+    "start": "20251001",
+    "end": "20251101"
+  },
+  "source_sha256": "78e78a336876279079cba5ed070db6698a3c1472b0542c470c647853ba4c01d5",
+  "source_url": "https://power.larc.nasa.gov/api/temporal/hourly/point",
+  "forcing": "DNI e DHI horarios constantes; GHI reconstruida por DNI*sin(h)+DHI",
+  "config": {
+    "latitude": -21.76,
+    "longitude": -43.35,
+    "pressure_kpa": 92.0,
+    "temperature_k": 298.15,
+    "gcr": 0.35,
+    "limit_deg": 60.0,
+    "area_m2": 3.25,
+    "efficiency": 0.2,
+    "albedo": 0.2,
+    "horizon_s": 600,
+    "sample_s": 60,
+    "grid_deg": 1.0,
+    "speed_deg_s": 1.0,
+    "startup_wh": 0.02,
+    "travel_wh_deg": 0.002,
+    "wear_wh_deg": 0.0,
+    "margin_wh": 0.02,
+    "deadband_deg": 0.5,
+    "min_interval_s": 120,
+    "min_elevation_deg": 3.0,
+    "max_weather_age_s": 180.0
+  },
+  "results": [
+    {
+      "strategy": "soltrack_backtracking",
+      "gross_wh": 108707.36107525241,
+      "motor_wh": 205.75113957951524,
+      "net_wh": 108501.6099356729,
+      "movements": 9545,
+      "travel_deg": 7425.569789757607,
+      "fault_minutes": 0,
+      "fallback_minutes": 0
+    },
+    {
+      "strategy": "rael",
+      "gross_wh": 109578.54450836255,
+      "motor_wh": 68.407614051315,
+      "net_wh": 109510.13689431123,
+      "movements": 2816,
+      "travel_deg": 6043.807025657553,
+      "fault_minutes": 0,
+      "fallback_minutes": 0
+    }
+  ],
+  "ghi_original_kwh_m2": 156.71586000000005,
+  "ghi_reconstructed_kwh_m2": 148.9765778208241
+}

@@ -1,0 +1,23 @@
+{
+  "checked_for_client_date": "2026-11-11",
+  "latitude": -21.76,
+  "longitude": -43.35,
+  "hourly_latest": {
+    "ALLSKY_SFC_SW_DWN": "2026083123",
+    "ALLSKY_SFC_SW_DNI": "2026083123",
+    "ALLSKY_SFC_SW_DIFF": "2026083123",
+    "T2M": "2026111023",
+    "PS": "2026111023"
+  },
+  "daily_latest": {
+    "ALLSKY_SFC_SW_DWN": "20261103",
+    "ALLSKY_SFC_SW_DNI": null,
+    "ALLSKY_SFC_SW_DIFF": null,
+    "T2M": "20261108",
+    "PS": "20261108"
+  },
+  "latest_complete_solar_hour_utc": "2026083123",
+  "selected_utc_start": "2026-08-01T00:00:00Z",
+  "selected_utc_end_exclusive": "2026-09-01T00:00:00Z",
+  "selected_reason": "Mes mais recente com 744 horas validas de DNI, DHI e GHI"
+}

@@ -1,53 +1,69 @@
-# Protótipo RAEL para o TCC
+# RAEL para posicionamento de rastreadores solares
 
-Este pacote desenvolve um modelo astronômico de rastreamento orientado à energia líquida, com equações, código e verificação reproduzível. O núcleo de posição solar é o SolTrack indicado pelo usuário. A contribuição proposta é a política que decide quando e para onde mover o tracker.
+Código e simulações do TCC de Pedro José Guimarães Coelho, *Desenvolvimento e avaliação do RAEL como política de posicionamento por energia líquida para rastreadores solares* (Engenharia de Software, UniAcademia). O SolTrack calcula a posição solar. A função `decide`, em [modelo.py](modelo.py), escolhe se o rastreador deve se mover e qual ângulo solicitar. A decisão considera a irradiância, a geometria das fileiras e o custo estimado de atuação.
 
-Comece por **Modelo_astronomico_RAEL.md**. O documento explica hipóteses, equações, algoritmo, limitações, resultados e um texto sugerido para o TCC. **Fontes_e_rastreabilidade.md** identifica a função dos 32 PDFs na pesquisa e os ajustes bibliográficos encontrados.
+## Conferir os resultados do artigo
 
-## Executar
+O estudo usa um módulo equivalente de 650 Wp em Juiz de Fora, representado por 3,25 m² de área ativa e eficiência de 20%. Os custos do motor são hipóteses da simulação. Cada comparação usa os mesmos dados ambientais para as duas políticas.
 
-Requer Python 3.11 ou superior para o conjunto de bibliotecas de validação fixado. Os ensaios entregues foram executados com Python 3.12.14. Em um terminal aberto nesta pasta:
+| Ensaio de 650 Wp | Referência geométrica | RAEL | Variação líquida |
+|---|---:|---:|---:|
+| Agosto de 2026 (mês UTC, Tabela 5) | 93,011 kWh | 93,287 kWh | +0,297% |
+| Outubro de 2025 (mês local, UTC−3) | 108,502 kWh | 109,510 kWh | +0,930% |
+
+Na Tabela 5, a referência registrou 10.344 partidas e o RAEL, 3.217. O balanço considera a geração simulada menos a energia estimada do motor. No dia sintético de 20/03/2026, a variação foi −0,641% no cenário claro, +7,696% no difuso e +0,313% no variável.
+
+- [Tabela 5 e configuração de agosto](experimentos_650Wp/agosto/resumo.json) e [resultados por dia](experimentos_650Wp/agosto/resultados_diarios.csv).
+- [Fração difusa e saldo diário de agosto](experimentos_650Wp/agosto/fracao_difusa_diaria.csv). A fração é a irradiação difusa diária dividida pela global horizontal original da NASA POWER. Nas datas em que superou 50%, o RAEL obteve maior saldo em 12 de 12 dias. Essa associação descreve a amostra simulada.
+- [Resultados de outubro](experimentos_650Wp/outubro/resumo.json) e [cenários sintéticos de 650 Wp](experimentos_650Wp/sinteticos/resultados_sinteticos.json).
+- [Resultados dos testes e comparação com a pvlib](validacao.json). O arquivo registra 14 testes e a comparação de 358 posições solares com o Solar Position Algorithm.
+
+## Reproduzir no Windows
+
+Use Python 3.12 e abra um terminal PowerShell na raiz do repositório. Instale as dependências em um ambiente virtual.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-validacao.txt
-.\.venv\Scripts\python.exe validar.py
-.\.venv\Scripts\python.exe simular.py
 ```
 
-Para usar apenas `modelo.py`, a dependência externa é `pytz`. A implementação legada do SolTrack já acompanha o pacote em `vendor/soltrack`; não instalar outro `soltrack` pelo pip para executar este projeto.
+Execute a suíte para verificar os requisitos e a comparação astronômica.
 
-Exemplo mínimo:
+```powershell
+.\.venv\Scripts\python.exe validar.py
+```
+
+Para reproduzir o estudo principal e a análise diária, execute os dois comandos abaixo, nessa ordem. Os scripts leem as respostas horárias da NASA POWER arquivadas no repositório e gravam os CSVs e o resumo na mesma pasta do ensaio.
+
+```powershell
+.\.venv\Scripts\python.exe experimentos_650Wp/agosto/simular_agosto_650W.py
+.\.venv\Scripts\python.exe experimentos_650Wp/agosto/analisar_dias.py
+```
+
+Para reproduzir os dois ensaios complementares do artigo, use os programas destas pastas.
+
+```powershell
+.\.venv\Scripts\python.exe experimentos_650Wp/outubro/simular_outubro.py
+.\.venv\Scripts\python.exe experimentos_650Wp/sinteticos/simular.py
+```
+
+## Exemplo de uma decisão
 
 ```python
 from datetime import datetime, timezone
-from modelo import Config, Weather, solar_position, decide
+from modelo import Config, Weather, decide, solar_position
 
-c = Config()  # Coordenadas e equipamento são exemplos; configurar sua planta.
-t = datetime(2026, 3, 20, 13, tzinfo=timezone.utc)
-s = solar_position(t, c)
-w = Weather(t, dni=700, dhi=100, ghi=700*s.up + 100)
-d = decide(t, current=0.0, w=w, c=c)
-print(d)
+config = Config(area_m2=3.25, efficiency=0.20)
+instante = datetime(2026, 3, 20, 13, tzinfo=timezone.utc)
+sol = solar_position(instante, config)
+tempo = Weather(instante, dni=700, dhi=100, ghi=700 * sol.up + 100)
+print(decide(instante, current=0.0, w=tempo, c=config))
 ```
 
-`current` deve representar a posição efetivamente medida a cada ciclo. A decisão retorna uma referência e seu motivo. O pacote não escreve comandos em controladores e não contém um driver de motor.
+Com os dados acima, o estado esperado é `ENERGY_MOVE` e o destino é 31°. A saída contém a referência angular e o motivo da decisão. A integração com um motor físico permanece fora do escopo.
 
-## Arquivos de resultados
+## Histórico e origem do código
 
-- `validacao.json`: 14 testes de requisitos e comparação de 358 posições com SPA, além do backtracking independente.
-- `resultados_sinteticos.json`: configuração e resumo do experimento de um dia, três cenários e duas estratégias.
-- `simulacao_sintetica.csv`: registro por minuto, com energia bruta e consumo de motor em Wh por intervalo.
-- `ambiente_validacao.json` e `requirements-validacao.txt`: versões das bibliotecas usadas para verificação.
+O programa [simular.py](simular.py) e os resultados sintéticos na raiz conservam o experimento inicial com 400 Wp. [Modelo_astronomico_RAEL.md](Modelo_astronomico_RAEL.md) documenta essa etapa. Os ensaios da versão apresentada à banca estão em [experimentos_650Wp](experimentos_650Wp/).
 
-O cenário sintético claro apresentou variação líquida de −0,594%; o difuso, +7,866%; o variável, +0,340%, em relação à referência SolTrack com backtracking. São resultados de um exemplo determinístico, sem dados meteorológicos medidos. Não estimam produção anual, não provam ganho em campo e não demonstram superioridade universal. O relatório também registra o aumento do percurso angular no cenário variável.
-
-O código mantém o núcleo astronômico original, aplica modelo isotrópico monofacial e assume terreno plano com fileiras uniformes. O cálculo de potência tem eficiência constante. Consumo do controlador, bifacialidade, temperatura de célula, topografia, sombra parcial elétrica, PID e integração industrial estão fora da implementação entregue.
-
-## Origem e licenças
-
-Origem: <https://github.com/MarcvdSluys/SolTrack>, commit `5f296faf20ffdfee331bf5297e4cf71fb181faf9`.
-
-O diretório `vendor/soltrack` foi preservado sem modificações. Os cabeçalhos do código legado mencionam GPL e LGPL; os textos correspondentes foram incluídos. O código novo RAEL é disponibilizado sob GPL-3.0-or-later, cujo texto está em `COPYING`. O README original acompanha a cópia em `vendor/README_origem.md`.
-
-Não confundir esse snapshot legado com a distribuição atual SolTrack-Python, que tem API e documentação de licença próprias.
+O código do RAEL é distribuído sob GPL-3.0-or-later, conforme [COPYING](COPYING). A cópia legada do [SolTrack](https://github.com/MarcvdSluys/SolTrack) corresponde ao commit `5f296faf20ffdfee331bf5297e4cf71fb181faf9`. As licenças e o arquivo de origem acompanham a pasta [vendor](vendor/).

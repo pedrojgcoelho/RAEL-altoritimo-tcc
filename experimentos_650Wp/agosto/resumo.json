@@ -1,0 +1,80 @@
+{
+  "year": 2026,
+  "month": 8,
+  "latitude": -21.76,
+  "longitude": -43.35,
+  "timezone": "UTC-03:00",
+  "aggregation_timezone": "UTC",
+  "start_local": "2026-07-31T21:00:00-03:00",
+  "end_exclusive_local": "2026-08-31T21:00:00-03:00",
+  "minutes": 44640,
+  "solar_2026_available": true,
+  "module_nominal_wp": 650,
+  "source_header": {
+    "title": "NASA/POWER Source Native Resolution Hourly Data",
+    "api": {
+      "version": "v2.10.4",
+      "name": "POWER Hourly API"
+    },
+    "sources": [
+      "MERRA2",
+      "GEOSIT",
+      "SYN1DEG",
+      "POWER"
+    ],
+    "fill_value": -999.0,
+    "time_standard": "UTC",
+    "start": "20260101",
+    "end": "20261111"
+  },
+  "source_sha256": "321dacd0f80cf118f98e80ca67df577938e47fc22ed3c10a9573bd99ee14dc40",
+  "source_url": "https://power.larc.nasa.gov/api/temporal/hourly/point",
+  "forcing": "DNI e DHI horarios constantes; GHI reconstruida por DNI*sin(h)+DHI",
+  "config": {
+    "latitude": -21.76,
+    "longitude": -43.35,
+    "pressure_kpa": 92.0,
+    "temperature_k": 298.15,
+    "gcr": 0.35,
+    "limit_deg": 60.0,
+    "area_m2": 3.25,
+    "efficiency": 0.2,
+    "albedo": 0.2,
+    "horizon_s": 600,
+    "sample_s": 60,
+    "grid_deg": 1.0,
+    "speed_deg_s": 1.0,
+    "startup_wh": 0.02,
+    "travel_wh_deg": 0.002,
+    "wear_wh_deg": 0.0,
+    "margin_wh": 0.02,
+    "deadband_deg": 0.5,
+    "min_interval_s": 120,
+    "min_elevation_deg": 3.0,
+    "max_weather_age_s": 180.0
+  },
+  "results": [
+    {
+      "strategy": "soltrack_backtracking",
+      "gross_wh": 93232.85598755066,
+      "motor_wh": 221.72678065215985,
+      "net_wh": 93011.1292068985,
+      "movements": 10344,
+      "travel_deg": 7423.390326079927,
+      "fault_minutes": 0,
+      "fallback_minutes": 0
+    },
+    {
+      "strategy": "rael",
+      "gross_wh": 93363.9233967017,
+      "motor_wh": 76.82278916064912,
+      "net_wh": 93287.10060754106,
+      "movements": 3217,
+      "travel_deg": 6241.394580324624,
+      "fault_minutes": 0,
+      "fallback_minutes": 0
+    }
+  ],
+  "ghi_original_kwh_m2": 123.70052999999993,
+  "ghi_reconstructed_kwh_m2": 120.7375648109944
+}
